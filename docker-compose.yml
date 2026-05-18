@@ -1,0 +1,13 @@
+services:
+  jira-clarify-bot:
+    build: .
+    ports:
+      - "8080:8080"
+    env_file:
+      - .env
+    environment:
+      MOCK_LLM: ${MOCK_LLM:-true}
+      CONTEXT_PROFILE: ${CONTEXT_PROFILE:-demo-shop}
+    volumes:
+      - ./context:/app/context:ro
+      - ./fixtures:/app/fixtures:ro

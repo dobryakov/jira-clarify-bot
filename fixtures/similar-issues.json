@@ -1,0 +1,25 @@
+{
+  "issues": [
+    {
+      "key": "PROJ-89",
+      "summary": "Квартальный отчёт продаж B2B",
+      "component": "catalog",
+      "labels": ["report", "b2b", "sales"],
+      "outcome": "Done — CSV sales by quarter from B2B vitrine"
+    },
+    {
+      "key": "PROJ-102",
+      "summary": "Синхронная интеграция заказов с SAP ERP",
+      "component": "integrations",
+      "labels": ["erp", "sap"],
+      "outcome": "Rejected — use event bus per architecture decision"
+    },
+    {
+      "key": "PROJ-77",
+      "summary": "Ускорение полнотекстового поиска каталога",
+      "component": "catalog",
+      "labels": ["elasticsearch", "performance"],
+      "outcome": "Done — index tuning, not reporting"
+    }
+  ]
+}

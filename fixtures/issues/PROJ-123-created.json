@@ -1,0 +1,27 @@
+{
+  "webhookEvent": "jira:issue_created",
+  "issue": {
+    "key": "PROJ-123",
+    "fields": {
+      "summary": "Отчёт по каталогу B2B за квартал",
+      "description": {
+        "type": "doc",
+        "version": 1,
+        "content": [
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "Нужен отчёт по продажам каталога для B2B. Выгрузить в файл, желательно быстро. Интеграция с ERP может понадобиться."
+              }
+            ]
+          }
+        ]
+      },
+      "status": { "name": "Needs clarification" },
+      "components": [{ "name": "catalog" }],
+      "parent": { "key": "PROJ-50" }
+    }
+  }
+}

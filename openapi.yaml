@@ -1,0 +1,161 @@
+openapi: 3.1.0
+info:
+  title: jira-clarify-bot
+  version: 1.0.0
+  description: |
+    Demonstration API for Jira clarify workflow.
+    **No outbound calls to Atlassian** — webhooks accept Jira-shaped JSON and drive InMemoryJiraStore.
+
+servers:
+  - url: http://localhost:8080
+
+paths:
+  /health:
+    get:
+      summary: Health check
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                  mockLlm:
+                    type: string
+
+  /webhooks/jira/issue-created:
+    post:
+      summary: Start clarify on issue created
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/IssueCreatedWebhook"
+      responses:
+        "200":
+          description: Clarify started
+        "400":
+          description: Invalid payload
+
+  /webhooks/jira/comment-added:
+    post:
+      summary: Handle customer comment or approve
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CommentAddedWebhook"
+      responses:
+        "200":
+          description: Processed
+        "400":
+          description: Invalid payload
+
+  /demo/issues/{key}:
+    get:
+      summary: Simulated issue state
+      parameters:
+        - name: key
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Issue snapshot
+        "404":
+          description: Not found
+
+  /demo/run-scenario/{name}:
+    post:
+      summary: Run end-to-end demo scenario
+      parameters:
+        - name: name
+          in: path
+          required: true
+          schema:
+            type: string
+            enum: [catalog-report]
+        - name: context
+          in: query
+          schema:
+            type: boolean
+            default: true
+          description: When false, run without project context (contrast)
+      responses:
+        "200":
+          description: Scenario log
+        "404":
+          description: Unknown scenario
+
+components:
+  schemas:
+    IssueCreatedWebhook:
+      type: object
+      required: [issue]
+      properties:
+        webhookEvent:
+          type: string
+          example: jira:issue_created
+        issue:
+          type: object
+          required: [key, fields]
+          properties:
+            key:
+              type: string
+              example: PROJ-123
+            fields:
+              type: object
+              properties:
+                summary:
+                  type: string
+                description:
+                  oneOf:
+                    - type: string
+                    - type: object
+                      description: Atlassian Document Format
+                status:
+                  type: object
+                  properties:
+                    name:
+                      type: string
+                components:
+                  type: array
+                  items:
+                    type: object
+                    properties:
+                      name:
+                        type: string
+
+    CommentAddedWebhook:
+      type: object
+      required: [comment]
+      properties:
+        webhookEvent:
+          type: string
+          example: comment_created
+        issue:
+          type: object
+          properties:
+            key:
+              type: string
+        comment:
+          type: object
+          required: [id, body]
+          properties:
+            id:
+              type: string
+            author:
+              type: object
+              properties:
+                displayName:
+                  type: string
+            body:
+              oneOf:
+                - type: string
+                - type: object

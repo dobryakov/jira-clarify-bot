@@ -1,0 +1,9 @@
+{
+  "webhookEvent": "comment_created",
+  "issue": { "key": "PROJ-123" },
+  "comment": {
+    "id": "c-1001",
+    "author": { "displayName": "Анна Заказчик" },
+    "body": "Отчёт только по B2B-витрине в PostgreSQL, не по полному Elasticsearch. ERP не трогаем. Файл CSV в S3, до 50k SKU, за 15 минут. PII не включать. Это новая выгрузка ассортимента, не расширение PROJ-89."
+  }
+}

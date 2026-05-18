@@ -1,0 +1,19 @@
+jira_project: SHOP
+
+bible:
+  path: context/demo-shop/bible.md
+  always_include: [glossary, system-map, integrations, nfr]
+
+corpus:
+  type: git
+  path: context/demo-shop/corpus/
+  index: keyword
+  refresh: manual
+
+jira_graph:
+  similar_source: fixtures/similar-issues.json
+  max_similar: 5
+
+question_policy:
+  max_per_round: 5
+  must_cite_internal: true

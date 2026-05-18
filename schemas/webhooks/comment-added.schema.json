@@ -1,0 +1,32 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/example/jira-clarify-bot/schemas/comment-added.schema.json",
+  "title": "JiraCommentAddedWebhook",
+  "type": "object",
+  "required": ["comment"],
+  "properties": {
+    "webhookEvent": { "type": "string" },
+    "issue": {
+      "type": "object",
+      "properties": {
+        "key": { "type": "string" }
+      }
+    },
+    "comment": {
+      "type": "object",
+      "required": ["id", "body"],
+      "properties": {
+        "id": { "type": "string" },
+        "issueKey": { "type": "string" },
+        "author": {
+          "type": "object",
+          "properties": {
+            "displayName": { "type": "string" },
+            "name": { "type": "string" }
+          }
+        },
+        "body": {}
+      }
+    }
+  }
+}

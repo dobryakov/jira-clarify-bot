@@ -1,0 +1,27 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/example/jira-clarify-bot/schemas/issue-created.schema.json",
+  "title": "JiraIssueCreatedWebhook",
+  "type": "object",
+  "required": ["issue"],
+  "properties": {
+    "webhookEvent": { "type": "string" },
+    "issue": {
+      "type": "object",
+      "required": ["key", "fields"],
+      "properties": {
+        "key": { "type": "string", "pattern": "^[A-Z][A-Z0-9]+-\\d+$" },
+        "fields": {
+          "type": "object",
+          "properties": {
+            "summary": { "type": "string" },
+            "description": {},
+            "status": { "type": "object" },
+            "components": { "type": "array" },
+            "parent": { "type": "object" }
+          }
+        }
+      }
+    }
+  }
+}

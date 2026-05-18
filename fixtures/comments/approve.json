@@ -1,0 +1,9 @@
+{
+  "webhookEvent": "comment_created",
+  "issue": { "key": "PROJ-123" },
+  "comment": {
+    "id": "c-1002",
+    "author": { "displayName": "Анна Заказчик" },
+    "body": "approve"
+  }
+}
