@@ -72,11 +72,44 @@ Contrast **without** project context:
 curl -s -X POST 'http://localhost:8080/demo/run-scenario/catalog-report?context=false' | jq .
 ```
 
-Inspect simulated issue:
+Inspect simulated issue (after `run-scenario/catalog-report`):
 
 ```bash
 curl -s http://localhost:8080/demo/issues/PROJ-123 | jq .
 ```
+
+Example fragment (questions + internal audit log; citations are **not** sent to the customer in webhook responses — use this GET for howto):
+
+```json
+{
+  "key": "PROJ-123",
+  "status": "Ready for dev",
+  "comments": [
+    {
+      "author": "jira-clarify-bot",
+      "body": "**Clarify** — уточните, пожалуйста:\n\n1. В архитектуре каталог разделён: полный индекс в Elasticsearch и B2B-витрина в PostgreSQL..."
+    }
+  ],
+  "elicitation": {
+    "phase": "done",
+    "internalLog": [
+      {
+        "action": "questions",
+        "citations": ["bible#system-map", "corpus/b2b-vitrine", "PROJ-89"],
+        "context": true
+      },
+      {
+        "action": "draft",
+        "citations": ["bible#integrations", "corpus/catalog-api", "PROJ-89"],
+        "acceptance_criteria": ["Report includes SKU, name, list price..."]
+      },
+      { "action": "approved" }
+    ]
+  }
+}
+```
+
+Webhooks accept optional `?context=false` (same as scenario). Payloads are validated against [`schemas/webhooks/`](schemas/webhooks/) (422 on invalid body).
 
 ## Project context (demo-shop)
 
@@ -84,7 +117,7 @@ curl -s http://localhost:8080/demo/issues/PROJ-123 | jq .
 - **L2** — keyword match over [`context/demo-shop/corpus/`](context/demo-shop/corpus/)
 - **L3** — [`fixtures/similar-issues.json`](fixtures/similar-issues.json)
 
-Profile: [`context/demo-shop/profile.yaml`](context/demo-shop/profile.yaml)
+Profile: [`context/demo-shop/profile.yaml`](context/demo-shop/profile.yaml) — loaded at startup (`bible`, `corpus`, `jira_graph`, `question_policy`). Override profile via `CONTEXT_PROFILE`.
 
 ## Tests
 
@@ -92,7 +125,7 @@ Profile: [`context/demo-shop/profile.yaml`](context/demo-shop/profile.yaml)
 MOCK_LLM=true pytest -q
 ```
 
-No network required when `MOCK_LLM=true`.
+No network required when `MOCK_LLM=true`. CI: [`.github/workflows/ci.yml`](.github/workflows/ci.yml) runs the same on push/PR.
 
 ## Integration checklist (external)
 

@@ -96,7 +96,7 @@ def _extract_keywords(text: str) -> list[str]:
 
 
 def _load_bible_sections(keywords: list[str]) -> str:
-    bible_path = settings.context_dir / "bible.md"
+    bible_path = settings.profile.bible_path
     if not bible_path.exists():
         return ""
     content = bible_path.read_text(encoding="utf-8")
@@ -115,8 +115,9 @@ def _load_bible_sections(keywords: list[str]) -> str:
     return "\n\n".join(s for _, s in scored[:5])[:6000]
 
 
-def _search_corpus(keywords: list[str], limit: int = 5) -> list[dict[str, str]]:
-    corpus_dir = settings.context_dir / "corpus"
+def _search_corpus(keywords: list[str], limit: int | None = None) -> list[dict[str, str]]:
+    corpus_dir = settings.profile.corpus_dir
+    limit = limit or settings.profile.max_similar
     if not corpus_dir.exists() or not keywords:
         return []
     hits: list[tuple[int, dict[str, str]]] = []
@@ -133,7 +134,8 @@ def _search_corpus(keywords: list[str], limit: int = 5) -> list[dict[str, str]]:
 
 
 def _load_similar_issues(issue: Issue, keywords: list[str]) -> list[dict[str, str]]:
-    path = settings.fixtures_dir / "similar-issues.json"
+    path = settings.profile.similar_issues_path
+    max_similar = settings.profile.max_similar
     if not path.exists():
         return []
     data = json.loads(path.read_text(encoding="utf-8"))
@@ -149,5 +151,5 @@ def _load_similar_issues(issue: Issue, keywords: list[str]) -> list[dict[str, st
     scored.sort(key=lambda x: -x[0])
     return [
         {"key": i["key"], "summary": i["summary"], "outcome": i.get("outcome", "")}
-        for _, i in scored[:5]
+        for _, i in scored[:max_similar]
     ]

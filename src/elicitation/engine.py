@@ -99,9 +99,9 @@ class ElicitationEngine:
             SYSTEM_PROMPT,
             _user_questions(pack, use_context),
         )
-        questions = result.get("questions", [])[:5]
+        questions = result.get("questions", [])[: settings.profile.max_questions_per_round]
         if len(questions) < 3 and settings.use_mock_llm:
-            questions = (questions + _fallback_questions())[:5]
+            questions = (questions + _fallback_questions())[: settings.profile.max_questions_per_round]
 
         body = _format_questions_comment(questions)
         self.jira.add_comment(issue.key, body, author=settings.bot_author)
@@ -147,6 +147,7 @@ class ElicitationEngine:
                 "action": "draft",
                 "citations": result.get("internal_citations", []),
                 "draft": description,
+                "acceptance_criteria": ac,
             }
         )
         return {"action": "draft", "issueKey": issue.key}
@@ -166,9 +167,11 @@ class ElicitationEngine:
             description, ac = last
         else:
             description = draft_entry["draft"]
-            ac = _extract_ac_from_draft(description)
+            ac = list(draft_entry.get("acceptance_criteria") or [])
+            if not ac:
+                ac = _extract_ac_from_draft(description)
 
-        if not ac:
+        if not ac or not _valid_ac(ac):
             self.jira.add_comment(
                 issue.key,
                 "Approve отклонён: в черновике нет проверяемых критериев приёмки.",

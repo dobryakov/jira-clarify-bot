@@ -29,6 +29,13 @@ paths:
   /webhooks/jira/issue-created:
     post:
       summary: Start clarify on issue created
+      parameters:
+        - name: context
+          in: query
+          schema:
+            type: boolean
+            default: true
+          description: Include project context pack (L1/L2/L3)
       requestBody:
         required: true
         content:
@@ -44,6 +51,13 @@ paths:
   /webhooks/jira/comment-added:
     post:
       summary: Handle customer comment or approve
+      parameters:
+        - name: context
+          in: query
+          schema:
+            type: boolean
+            default: true
+          description: Include project context pack (L1/L2/L3)
       requestBody:
         required: true
         content:
